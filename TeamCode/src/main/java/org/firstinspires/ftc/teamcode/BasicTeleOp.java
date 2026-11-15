@@ -155,8 +155,6 @@ public class BasicTeleOp extends LinearOpMode {
 
 
 
-
-
             // Send calculated power to wheels
             frontLeftDrive.setPower(frontLeftPower);
             frontRightDrive.setPower(frontRightPower);
