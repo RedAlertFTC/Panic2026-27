@@ -1,10 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 @TeleOp(name="Basic: BasicTele0p", group="Basic TeleOp")
 public class BasicTeleOp extends LinearOpMode {
@@ -23,7 +21,12 @@ public class BasicTeleOp extends LinearOpMode {
     private boolean OlastButtonState = false;
 
     private boolean motorOn = false;
-    private boolean lastButtonState = false;
+
+    private double OutputRunSpeed = 0.5;
+    private boolean lastInputButtonState = false;
+    private boolean lastSpeedIncreaseButtonState = false;
+    private boolean lastSpeedDecreaseButtonState = false;
+
     @Override
     public void runOpMode() {
 
@@ -98,17 +101,15 @@ public class BasicTeleOp extends LinearOpMode {
                 backLeftPower   /= max;
                 backRightPower  /= max;
             }
-            //currentButtonState and OcurrentButtonState are VARIABLES, NOT FUNCTIONS
+            //currentInputButtonState and OcurrentButtonState are VARIABLES, NOT FUNCTIONS
             //They MUST be labeled differently to avoid code lines interfering with each other
 
-            boolean currentButtonState = gamepad1.x;
-
-            if (currentButtonState && !lastButtonState) {
-
+            boolean currentInputButtonState = gamepad1.x;
+            if (currentInputButtonState && !lastInputButtonState) {
                 motorOn = !motorOn;
             }
 
-            lastButtonState = currentButtonState;
+            lastInputButtonState = currentInputButtonState;
 
             if (motorOn) {
                 IntakeMotor.setPower(0.5);
@@ -116,7 +117,7 @@ public class BasicTeleOp extends LinearOpMode {
                 IntakeMotor.setPower(0.0);
             }
 
-            telemetry.addData("Button X State", currentButtonState);
+            telemetry.addData("Button X State", currentInputButtonState);
             telemetry.addData("Motor Toggle State", motorOn ? "Running" : "STOPPED");
             telemetry.addData("Motor Power", IntakeMotor.getPower());
             telemetry.update();
@@ -131,7 +132,7 @@ public class BasicTeleOp extends LinearOpMode {
             OlastButtonState = OcurrentButtonState;
 
             if (OmotorOn) {
-                OutakeMotor.setPower(0.5);
+                OutakeMotor.setPower(OutputRunSpeed);
             } else {
                 OutakeMotor.setPower(0.0);
             }
@@ -140,6 +141,19 @@ public class BasicTeleOp extends LinearOpMode {
             telemetry.addData("Motor Toggle State", OmotorOn ? "Running" : "STOPPED");
             telemetry.addData("Motor Power", OutakeMotor.getPower());
             telemetry.update();
+
+            boolean currentOutputSpeedIncreaseButtonState = gamepad1.right_trigger_pressed;
+            boolean currentOutputSpeedDecreaseButtonState = gamepad1.left_trigger_pressed;
+            if(currentOutputSpeedIncreaseButtonState && !lastSpeedIncreaseButtonState) {
+                OutputRunSpeed += 0.05;
+            }
+            if(currentOutputSpeedDecreaseButtonState && !lastSpeedDecreaseButtonState) {
+                OutputRunSpeed -= 0.05;
+            }
+            lastSpeedDecreaseButtonState = currentOutputSpeedDecreaseButtonState;
+            lastSpeedIncreaseButtonState = currentOutputSpeedIncreaseButtonState;
+
+
 
 
 
