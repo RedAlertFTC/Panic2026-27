@@ -39,10 +39,8 @@ public class BasicTeleOp extends LinearOpMode {
         OutakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         telemetry.addData("Status", "Initialized. Awaiting Start...");
-        telemetry.update();
 
         waitForStart();
-
 
         // Initialize the hardware variables. Note that the strings used here must correspond
         // to the names assigned during the robot configuration step on the DS or RC devices.
@@ -67,8 +65,6 @@ public class BasicTeleOp extends LinearOpMode {
         backRightDrive.setDirection(DcMotor.Direction.REVERSE);
 
         // Wait for the game to start (driver presses START)
-        telemetry.addData("Status", "Initialized");
-        telemetry.update();
 
         waitForStart();
         runtime.reset();
@@ -120,7 +116,6 @@ public class BasicTeleOp extends LinearOpMode {
             telemetry.addData("Button X State", currentInputButtonState);
             telemetry.addData("Motor Toggle State", motorOn ? "Running" : "STOPPED");
             telemetry.addData("Motor Power", IntakeMotor.getPower());
-            telemetry.update();
 
             boolean OcurrentButtonState = gamepad1.y;
 
@@ -140,7 +135,6 @@ public class BasicTeleOp extends LinearOpMode {
             telemetry.addData("Button Y State", OcurrentButtonState);
             telemetry.addData("Motor Toggle State", OmotorOn ? "Running" : "STOPPED");
             telemetry.addData("Motor Power", OutakeMotor.getPower());
-            telemetry.update();
 
             boolean currentOutputSpeedIncreaseButtonState = gamepad1.right_trigger_pressed;
             boolean currentOutputSpeedDecreaseButtonState = gamepad1.left_trigger_pressed;
@@ -152,8 +146,6 @@ public class BasicTeleOp extends LinearOpMode {
             }
             lastSpeedDecreaseButtonState = currentOutputSpeedDecreaseButtonState;
             lastSpeedIncreaseButtonState = currentOutputSpeedIncreaseButtonState;
-
-
 
             // Send calculated power to wheels
             frontLeftDrive.setPower(frontLeftPower);
@@ -168,5 +160,4 @@ public class BasicTeleOp extends LinearOpMode {
             telemetry.update();
         }
     }
-
 }
