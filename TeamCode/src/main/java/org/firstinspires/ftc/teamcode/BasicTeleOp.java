@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -13,9 +12,37 @@ public class BasicTeleOp extends LinearOpMode {
     private DcMotor backLeftDrive = null;
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
+    private DcMotor IntakeMotor = null;
+
+    private DcMotor OutakeMotor = null;
+
+    private boolean OmotorOn = false;
+
+    private boolean OlastButtonState = false;
+
+    private boolean motorOn = false;
+
+    private double OutputRunSpeed = 0.5;
+    private boolean lastInputButtonState = false;
+    private boolean lastSpeedIncreaseButtonState = false;
+    private boolean lastSpeedDecreaseButtonState = false;
 
     @Override
     public void runOpMode() {
+
+        IntakeMotor = hardwareMap.get(DcMotor.class, "Intake Motor");
+        IntakeMotor.setDirection(DcMotor.Direction.FORWARD);
+        IntakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        OutakeMotor = hardwareMap.get(DcMotor.class, "OutakeMotor");
+        OutakeMotor.setDirection(DcMotor.Direction.FORWARD);
+        OutakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        telemetry.addData("Status", "Initialized. Awaiting Start...");
+        telemetry.update();
+
+        waitForStart();
+
 
         // Initialize the hardware variables. Note that the strings used here must correspond
         // to the names assigned during the robot configuration step on the DS or RC devices.
@@ -34,10 +61,10 @@ public class BasicTeleOp extends LinearOpMode {
         // when you first test your robot, push the left joystick forward and observe the direction the wheels turn.
         // Reverse the direction (flip FORWARD <-> REVERSE ) of any wheel that runs backward
         // Keep testing until ALL the wheels move the robot forward when you push the left joystick forward.
-        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-        backRightDrive.setDirection(DcMotor.Direction.FORWARD);
+        frontLeftDrive.setDirection(DcMotor.Direction.FORWARD);
+        backLeftDrive.setDirection(DcMotor.Direction.FORWARD);
+        frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        backRightDrive.setDirection(DcMotor.Direction.REVERSE);
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
@@ -74,23 +101,59 @@ public class BasicTeleOp extends LinearOpMode {
                 backLeftPower   /= max;
                 backRightPower  /= max;
             }
+            //currentInputButtonState and OcurrentButtonState are VARIABLES, NOT FUNCTIONS
+            //They MUST be labeled differently to avoid code lines interfering with each other
 
-            // This is test code:
-            //
-            // Uncomment the following code to test your motor directions.
-            // Each button should make the corresponding motor run FORWARD.
-            //   1) First get all the motors to take to correct positions on the robot
-            //      by adjusting your Robot Configuration if necessary.
-            //   2) Then make sure they run in the correct direction by modifying the
-            //      the setDirection() calls above.
-            // Once the correct motors move in the correct direction re-comment this code.
+            boolean currentInputButtonState = gamepad1.x;
+            if (currentInputButtonState && !lastInputButtonState) {
+                motorOn = !motorOn;
+            }
 
-            /*
-            frontLeftPower  = gamepad1.x ? 1.0 : 0.0;  // X gamepad
-            backLeftPower   = gamepad1.a ? 1.0 : 0.0;  // A gamepad
-            frontRightPower = gamepad1.y ? 1.0 : 0.0;  // Y gamepad
-            backRightPower  = gamepad1.b ? 1.0 : 0.0;  // B gamepad
-            */
+            lastInputButtonState = currentInputButtonState;
+
+            if (motorOn) {
+                IntakeMotor.setPower(0.5);
+            } else {
+                IntakeMotor.setPower(0.0);
+            }
+
+            telemetry.addData("Button X State", currentInputButtonState);
+            telemetry.addData("Motor Toggle State", motorOn ? "Running" : "STOPPED");
+            telemetry.addData("Motor Power", IntakeMotor.getPower());
+            telemetry.update();
+
+            boolean OcurrentButtonState = gamepad1.y;
+
+            if(OcurrentButtonState && !OlastButtonState) {
+
+                OmotorOn = !OmotorOn;
+            }
+
+            OlastButtonState = OcurrentButtonState;
+
+            if (OmotorOn) {
+                OutakeMotor.setPower(OutputRunSpeed);
+            } else {
+                OutakeMotor.setPower(0.0);
+            }
+
+            telemetry.addData("Button Y State", OcurrentButtonState);
+            telemetry.addData("Motor Toggle State", OmotorOn ? "Running" : "STOPPED");
+            telemetry.addData("Motor Power", OutakeMotor.getPower());
+            telemetry.update();
+
+            boolean currentOutputSpeedIncreaseButtonState = gamepad1.right_trigger_pressed;
+            boolean currentOutputSpeedDecreaseButtonState = gamepad1.left_trigger_pressed;
+            if(currentOutputSpeedIncreaseButtonState && !lastSpeedIncreaseButtonState) {
+                OutputRunSpeed += 0.05;
+            }
+            if(currentOutputSpeedDecreaseButtonState && !lastSpeedDecreaseButtonState) {
+                OutputRunSpeed -= 0.05;
+            }
+            lastSpeedDecreaseButtonState = currentOutputSpeedDecreaseButtonState;
+            lastSpeedIncreaseButtonState = currentOutputSpeedIncreaseButtonState;
+
+
 
             // Send calculated power to wheels
             frontLeftDrive.setPower(frontLeftPower);
@@ -105,6 +168,5 @@ public class BasicTeleOp extends LinearOpMode {
             telemetry.update();
         }
     }
-
 
 }
